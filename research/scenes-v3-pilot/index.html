@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenes v3 pilot renders</title>
+<meta name="claude:search" content="Twenty rendered videos from the version 3 scene generator of the CLEVR dynamics dataset, with the planned collisions, impact parameters and simulated contact times for each scene. A sanity-check gallery: play each clip and compare it with its plan. Also called the data generation v3 pilot or planned-collision pilot.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: one summary band, then a two-column card grid; each card = video left-aligned above its plan */
+  --bg: #f4f5f2; --panel: #ffffff; --ink: #1d2320; --muted: #5d665f; --line: #d8dcd5; --accent: #1f6f8b;
+  --mover: #1f6f8b; --target: #8a5a1f; --rider: #6b4c9a; --solo: #3c7a3c;
+  --display: "IBM Plex Sans", system-ui, sans-serif; --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #171a18; --panel: #222623; --ink: #e8ebe6; --muted: #a3aba4; --line: #3a403b; --accent: #6fb3cc; --mover: #6fb3cc; --target: #d6a15c; --rider: #b599de; --solo: #86c486; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #171a18; --panel: #222623; --ink: #e8ebe6; --muted: #a3aba4; --line: #3a403b; --accent: #6fb3cc; --mover: #6fb3cc; --target: #d6a15c; --rider: #b599de; --solo: #86c486; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); line-height: 1.45; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-family: var(--display); font-size: 1.6rem; font-weight: 600; margin: 0 0 4px; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 70ch; margin: 0 0 20px; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+.tile b { display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.tile span { color: var(--muted); font-size: .85rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 16px; }
+@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; min-width: 0; }
+.card video { display: block; width: 100%; height: auto; background: #000; }
+.body { padding: 10px 14px 12px; }
+h3 { font-size: 1rem; margin: 0 0 8px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { font-weight: 500; font-size: .75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+ul { margin: 0 0 8px; padding-left: 0; list-style: none; }
+.objs li { font-size: .85rem; padding: 3px 0; border-top: 1px solid var(--line); }
+.objs li:first-child { border-top: 0; }
+.phys { display: block; color: var(--muted); font-family: var(--mono); font-size: .74rem; }
+.pairs li { font-size: .85rem; padding: 3px 0 3px 10px; border-left: 3px solid var(--accent); margin: 4px 0; }
+.meta { color: var(--muted); font-size: .82rem; margin: 4px 0; }
+.role { font-size: .75rem; font-weight: 600; padding: 0 6px; border-radius: 4px; border: 1px solid currentColor; }
+.r-mover { color: var(--mover); } .r-target { color: var(--target); } .r-rider { color: var(--rider); } .r-single, .r-odd { color: var(--solo); }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; border: 1px solid rgba(0,0,0,.25); vertical-align: middle; }
+.c-gray { background: #575757; } .c-red { background: #ad2a2a; } .c-blue { background: #2a4dad; } .c-green { background: #1d7a3a; }
+.c-brown { background: #7a4b25; } .c-purple { background: #7a2a8a; } .c-cyan { background: #1fa0b0; } .c-yellow { background: #d9b21f; }
+details summary { cursor: pointer; color: var(--accent); font-size: .85rem; }
+details summary:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table { border-collapse: collapse; font-size: .85rem; }
+td { padding: 2px 10px 2px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.controls { margin: 0 0 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+button { font: inherit; font-size: .85rem; padding: 5px 12px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Scenes v3 pilot: 20 rendered scenes</h1>
+<p class="lede">First 20 val scenes from the planned-interaction generator (docs/data_generation_v3.md), rendered with Blender Cycles on the shared render server. Each card shows the 2 s clip, the objects with their roles and physics, the planned collisions with impact parameter β and planned contact time, and the contact times measured in the MuJoCo rollout.</p>
+<div class="summary">
+  <div class="tile"><b>18 / 18</b><span>multi-object scenes with a planned collision</span></div>
+  <div class="tile"><b>55 / 55</b><span>objects touched (move or get hit)</span></div>
+  <div class="tile"><b>24</b><span>planned pairs: 9 static, 13 both, 2 join</span></div>
+  <div class="tile"><b>5</b><span>chance riders (objects resting on another)</span></div>
+  <div class="tile"><b>2.2</b><span>mean sampling attempts per scene</span></div>
+  <div class="tile"><b>0.34 s</b><span>mean first contact (0.03 to 0.80 s)</span></div>
+  <div class="tile"><b>0.33</b><span>mean impact fraction β (0 head-on, 0.8 max)</span></div>
+</div>
+<div class="controls"><button type="button" id="play-all">Play all</button><button type="button" id="pause-all">Pause all</button><span class="meta">Clips loop; sound is off.</span></div>
+<div class="grid">
+
+<article class="card" id="val_00000">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00000.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00000 <span class="chip">3 objects</span>
+      <span class="chip">1 planned collision</span>
+      <span class="chip">first contact 0.03 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-red'></span><b>sphere_0</b> large metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.43 kg · e 0.77 · μ 0.06 · v₀ 1.23 m/s · moved 64 cm</span></li><li><span class='swatch c-cyan'></span><b>cylinder_1</b> large rubber · <span class='role r-target'>target</span><span class='phys'>m 0.65 kg · e 0.43 · μ 0.69 · v₀ 0.00 m/s · moved 4 cm</span></li><li><span class='swatch c-purple'></span><b>cylinder_2</b> large metal · <span class='role r-rider'>rider</span><span class='phys'>m 0.76 kg · e 0.46 · μ 0.65 · v₀ 0.00 m/s · moved 3 cm</span></li></ul>
+    <ul class="pairs"><li><b>sphere_0 → cylinder_1</b> · mover → static target · impact β 0.11 · planned t<sub>c</sub> 0.36 s · v₀ 1.23 m/s</li></ul>
+    <p class='meta'>Chance pile: cylinder_2 on cylinder_1</p>
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: sphere_0-cylinder_1 at 0.37 s, sphere_0-cylinder_1 at 0.57 s, sphere_0-cylinder_1 at 0.67 s, cylinder_1-cylinder_2 at 0.03 s.</p>
+      <p class="meta">Attempts: 1 (accepted on the first attempt).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00001">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00001.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00001 <span class="chip">2 objects</span>
+      <span class="chip">1 planned collision</span>
+      <span class="chip">first contact 0.40 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-red'></span><b>sphere_0</b> small metal · <span class='role r-target'>target</span><span class='phys'>m 0.23 kg · e 0.48 · μ 1.09 · v₀ 0.00 m/s · moved 13 cm</span></li><li><span class='swatch c-green'></span><b>box_1</b> small metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.47 kg · e 0.46 · μ 1.10 · v₀ 1.47 m/s · moved 44 cm</span></li></ul>
+    <ul class="pairs"><li><b>box_1 → sphere_0</b> · mover → static target · impact β 0.17 · planned t<sub>c</sub> 0.40 s · v₀ 1.47 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: sphere_0-box_1 at 0.40 s.</p>
+      <p class="meta">Attempts: 1 (accepted on the first attempt).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00002">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00002.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00002 <span class="chip">4 objects</span>
+      <span class="chip">1 planned collision</span>
+      <span class="chip">first contact 0.37 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-purple'></span><b>sphere_0</b> small rubber · <span class='role r-odd'>odd one out</span> · roll<span class='phys'>m 0.45 kg · e 0.33 · μ 0.57 · v₀ 1.40 m/s · moved 93 cm</span></li><li><span class='swatch c-red'></span><b>sphere_1</b> large metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.56 kg · e 0.60 · μ 1.10 · v₀ 1.55 m/s · moved 100 cm</span></li><li><span class='swatch c-cyan'></span><b>cylinder_2</b> large metal · <span class='role r-rider'>rider</span><span class='phys'>m 0.74 kg · e 0.78 · μ 0.90 · v₀ 0.00 m/s · moved 18 cm</span></li><li><span class='swatch c-brown'></span><b>box_3</b> large rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.39 kg · e 0.64 · μ 1.02 · v₀ 1.95 m/s · moved 50 cm</span></li></ul>
+    <ul class="pairs"><li><b>sphere_1 → box_3</b> · both moving · impact β 0.52 · planned t<sub>c</sub> 0.30 s · v₀ 1.55 / 1.95 m/s</li></ul>
+    <p class='meta'>Chance pile: cylinder_2 on sphere_0</p>
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: sphere_0-box_3 at 0.47 s, sphere_0-box_3 at 1.00 s, sphere_1-box_3 at 0.37 s.</p>
+      <p class="meta">Attempts: 3 (plan: cylinder_2 bounce apex 0.0 cm, plan: target box_1 moved 0.0 cm).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00003">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00003.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00003 <span class="chip">2 objects</span>
+      <span class="chip">1 planned collision</span>
+      <span class="chip">first contact 0.33 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-purple'></span><b>sphere_0</b> small metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.18 kg · e 0.70 · μ 1.11 · v₀ 1.23 m/s · moved 194 cm</span></li><li><span class='swatch c-green'></span><b>sphere_1</b> small rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.15 kg · e 0.43 · μ 0.65 · v₀ 0.98 m/s · moved 86 cm</span></li></ul>
+    <ul class="pairs"><li><b>sphere_1 → sphere_0</b> · both moving · impact β 0.13 · planned t<sub>c</sub> 0.29 s · v₀ 0.98 / 1.23 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: sphere_0-sphere_1 at 0.33 s.</p>
+      <p class="meta">Attempts: 1 (accepted on the first attempt).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00004">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00004.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00004 <span class="chip">1 object</span>
+      <span class="chip">0 planned collisions</span>
+      <span class="chip">first contact none</span></h3>
+    <ul class="objs"><li><span class='swatch c-purple'></span><b>cylinder_0</b> small metal · <span class='role r-single'>solo</span> · slide<span class='phys'>m 0.21 kg · e 0.66 · μ 0.42 · v₀ 1.59 m/s · moved 167 cm</span></li></ul>
+    <p class="meta">Single-object scene: no collision planned.</p>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: none (resting contacts only).</p>
+      <p class="meta">Attempts: 3 (plan: sphere_0 bounce apex 1.1 cm, plan: sphere_0 did not slow down).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00005">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00005.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00005 <span class="chip">3 objects</span>
+      <span class="chip">2 planned collisions</span>
+      <span class="chip">first contact 0.50 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-yellow'></span><b>sphere_0</b> small metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.40 kg · e 0.35 · μ 0.79 · v₀ 1.19 m/s · moved 104 cm</span></li><li><span class='swatch c-gray'></span><b>cylinder_1</b> large rubber · <span class='role r-odd'>odd one out</span><span class='phys'>m 0.38 kg · e 0.48 · μ 0.87 · v₀ 1.52 m/s · moved 60 cm</span></li><li><span class='swatch c-cyan'></span><b>sphere_2</b> large rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.43 kg · e 0.46 · μ 0.31 · v₀ 0.68 m/s · moved 39 cm</span></li></ul>
+    <ul class="pairs"><li><b>sphere_2 → sphere_0</b> · both moving · impact β 0.17 · planned t<sub>c</sub> 0.46 s · v₀ 0.68 / 1.19 m/s</li><li><b>cylinder_1 → sphere_2</b> · odd object joins · impact β 0.73 · planned t<sub>c</sub> 0.45 s · v₀ 1.52 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: sphere_0-sphere_2 at 0.50 s, cylinder_1-sphere_2 at 0.50 s.</p>
+      <p class="meta">Attempts: 4 (plan: pair cylinder_2-cylinder_0 at rest 5 frames after contact, compose join, compose join).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00006">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00006.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00006 <span class="chip">3 objects</span>
+      <span class="chip">1 planned collision</span>
+      <span class="chip">first contact 0.03 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-yellow'></span><b>box_0</b> large metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.55 kg · e 0.45 · μ 0.38 · v₀ 0.78 m/s · moved 17 cm</span></li><li><span class='swatch c-purple'></span><b>sphere_1</b> small metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.26 kg · e 0.43 · μ 0.68 · v₀ 0.68 m/s · moved 31 cm</span></li><li><span class='swatch c-brown'></span><b>box_2</b> small metal · <span class='role r-rider'>rider</span><span class='phys'>m 0.21 kg · e 0.70 · μ 1.15 · v₀ 0.00 m/s · moved 18 cm</span></li></ul>
+    <ul class="pairs"><li><b>box_0 → sphere_1</b> · both moving · impact β 0.14 · planned t<sub>c</sub> 0.47 s · v₀ 0.78 / 0.68 m/s</li></ul>
+    <p class='meta'>Chance pile: box_2 on sphere_1</p>
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: box_0-box_2 at 0.20 s, sphere_1-box_2 at 0.03 s.</p>
+      <p class="meta">Attempts: 3 (plan: target box_1 moved 1.2 cm, plan: sphere_2 did not slow down).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00007">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00007.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00007 <span class="chip">4 objects</span>
+      <span class="chip">2 planned collisions</span>
+      <span class="chip">first contact 0.43 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-brown'></span><b>sphere_0</b> small metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.46 kg · e 0.50 · μ 0.21 · v₀ 1.10 m/s · moved 80 cm</span></li><li><span class='swatch c-gray'></span><b>cylinder_1</b> small metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.23 kg · e 0.79 · μ 0.45 · v₀ 1.24 m/s · moved 45 cm</span></li><li><span class='swatch c-green'></span><b>box_2</b> large rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.68 kg · e 0.40 · μ 0.65 · v₀ 0.77 m/s · moved 19 cm</span></li><li><span class='swatch c-cyan'></span><b>sphere_3</b> small metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.19 kg · e 0.41 · μ 1.02 · v₀ 1.44 m/s · moved 70 cm</span></li></ul>
+    <ul class="pairs"><li><b>sphere_3 → box_2</b> · both moving · impact β 0.34 · planned t<sub>c</sub> 0.34 s · v₀ 1.44 / 0.77 m/s</li><li><b>cylinder_1 → sphere_0</b> · both moving · impact β 0.37 · planned t<sub>c</sub> 0.37 s · v₀ 1.24 / 1.10 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: sphere_0-cylinder_1 at 0.43 s, sphere_0-box_2 at 0.80 s, sphere_0-box_2 at 0.97 s, sphere_0-box_2 at 1.03 s, sphere_0-box_2 at 1.23 s, cylinder_1-box_2 at 0.43 s, cylinder_1-sphere_3 at 0.77 s, box_2-sphere_3 at 0.43 s.</p>
+      <p class="meta">Attempts: 8 (plan: sphere_2 left the frame before 1.5 s, compose pair both, plan: sphere_2 left the frame before 1.5 s, compose join, plan: target box_3 moved 0.5 cm, plan: planned contact box_0-sphere_2 missing, compose pair static).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00008">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00008.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00008 <span class="chip">4 objects</span>
+      <span class="chip">2 planned collisions</span>
+      <span class="chip">first contact 0.37 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-green'></span><b>cylinder_0</b> large rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.31 kg · e 0.43 · μ 0.06 · v₀ 1.11 m/s · moved 79 cm</span></li><li><span class='swatch c-red'></span><b>cylinder_1</b> large metal · <span class='role r-target'>target</span><span class='phys'>m 0.97 kg · e 0.63 · μ 0.35 · v₀ 0.00 m/s · moved 13 cm</span></li><li><span class='swatch c-yellow'></span><b>cylinder_2</b> small metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.34 kg · e 0.65 · μ 0.36 · v₀ 0.94 m/s · moved 33 cm</span></li><li><span class='swatch c-yellow'></span><b>cylinder_3</b> large rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.76 kg · e 0.48 · μ 0.57 · v₀ 1.20 m/s · moved 51 cm</span></li></ul>
+    <ul class="pairs"><li><b>cylinder_2 → cylinder_0</b> · both moving · impact β 0.52 · planned t<sub>c</sub> 0.33 s · v₀ 0.94 / 1.10 m/s</li><li><b>cylinder_3 → cylinder_1</b> · mover → static target · impact β 0.68 · planned t<sub>c</sub> 0.45 s · v₀ 1.20 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: cylinder_0-cylinder_2 at 0.37 s, cylinder_1-cylinder_3 at 0.53 s.</p>
+      <p class="meta">Attempts: 2 (compose pair static).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00009">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00009.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00009 <span class="chip">4 objects</span>
+      <span class="chip">2 planned collisions</span>
+      <span class="chip">first contact 0.47 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-cyan'></span><b>cylinder_0</b> small rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.21 kg · e 0.45 · μ 0.67 · v₀ 0.84 m/s · moved 55 cm</span></li><li><span class='swatch c-purple'></span><b>sphere_1</b> small rubber · <span class='role r-target'>target</span><span class='phys'>m 0.27 kg · e 0.33 · μ 0.95 · v₀ 0.00 m/s · moved 9 cm</span></li><li><span class='swatch c-green'></span><b>sphere_2</b> small rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.35 kg · e 0.45 · μ 1.15 · v₀ 0.58 m/s · moved 67 cm</span></li><li><span class='swatch c-blue'></span><b>sphere_3</b> small rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.18 kg · e 0.57 · μ 0.95 · v₀ 0.56 m/s · moved 53 cm</span></li></ul>
+    <ul class="pairs"><li><b>cylinder_0 → sphere_3</b> · both moving · impact β 0.67 · planned t<sub>c</sub> 0.40 s · v₀ 0.84 / 0.56 m/s</li><li><b>sphere_2 → sphere_1</b> · mover → static target · impact β 0.05 · planned t<sub>c</sub> 1.00 s · v₀ 0.58 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: cylinder_0-sphere_3 at 0.47 s, sphere_1-sphere_2 at 1.10 s, sphere_1-sphere_2 at 1.90 s.</p>
+      <p class="meta">Attempts: 4 (plan: target cylinder_3 moved 2.7 cm, plan: target cylinder_1 moved 1.9 cm, plan: planned contact cylinder_1-box_0 missing).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00010">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00010.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00010 <span class="chip">2 objects</span>
+      <span class="chip">1 planned collision</span>
+      <span class="chip">first contact 0.33 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-cyan'></span><b>sphere_0</b> large metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.89 kg · e 0.65 · μ 0.56 · v₀ 0.54 m/s · moved 138 cm</span></li><li><span class='swatch c-yellow'></span><b>sphere_1</b> large rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.57 kg · e 0.79 · μ 0.08 · v₀ 1.88 m/s · moved 117 cm</span></li></ul>
+    <ul class="pairs"><li><b>sphere_1 → sphere_0</b> · both moving · impact β 0.07 · planned t<sub>c</sub> 0.30 s · v₀ 1.88 / 0.54 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: sphere_0-sphere_1 at 0.33 s.</p>
+      <p class="meta">Attempts: 1 (accepted on the first attempt).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00011">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00011.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00011 <span class="chip">3 objects</span>
+      <span class="chip">2 planned collisions</span>
+      <span class="chip">first contact 0.33 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-gray'></span><b>cylinder_0</b> small rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.18 kg · e 0.73 · μ 0.85 · v₀ 1.19 m/s · moved 54 cm</span></li><li><span class='swatch c-brown'></span><b>cylinder_1</b> large metal · <span class='role r-odd'>odd one out</span><span class='phys'>m 0.66 kg · e 0.37 · μ 0.91 · v₀ 1.33 m/s · moved 149 cm</span></li><li><span class='swatch c-gray'></span><b>sphere_2</b> small rubber · <span class='role r-target'>target</span><span class='phys'>m 0.34 kg · e 0.43 · μ 0.35 · v₀ 0.00 m/s · moved 13 cm</span></li></ul>
+    <ul class="pairs"><li><b>cylinder_0 → sphere_2</b> · mover → static target · impact β 0.21 · planned t<sub>c</sub> 0.56 s · v₀ 1.19 m/s</li><li><b>cylinder_1 → cylinder_0</b> · odd object joins · impact β 0.68 · planned t<sub>c</sub> 0.32 s · v₀ 1.33 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: cylinder_0-cylinder_1 at 0.33 s, cylinder_0-sphere_2 at 0.47 s.</p>
+      <p class="meta">Attempts: 1 (accepted on the first attempt).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00012">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00012.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00012 <span class="chip">4 objects</span>
+      <span class="chip">2 planned collisions</span>
+      <span class="chip">first contact 0.40 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-brown'></span><b>sphere_0</b> small rubber · <span class='role r-target'>target</span><span class='phys'>m 0.32 kg · e 0.66 · μ 0.57 · v₀ 0.00 m/s · moved 43 cm</span></li><li><span class='swatch c-green'></span><b>cylinder_1</b> large metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.49 kg · e 0.44 · μ 0.56 · v₀ 0.95 m/s · moved 78 cm</span></li><li><span class='swatch c-yellow'></span><b>sphere_2</b> small metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.26 kg · e 0.74 · μ 0.24 · v₀ 0.67 m/s · moved 55 cm</span></li><li><span class='swatch c-gray'></span><b>sphere_3</b> small metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.13 kg · e 0.69 · μ 0.63 · v₀ 1.38 m/s · moved 71 cm</span></li></ul>
+    <ul class="pairs"><li><b>sphere_2 → sphere_0</b> · mover → static target · impact β 0.60 · planned t<sub>c</sub> 0.33 s · v₀ 0.67 m/s</li><li><b>sphere_3 → cylinder_1</b> · both moving · impact β 0.15 · planned t<sub>c</sub> 0.39 s · v₀ 1.38 / 0.95 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: sphere_0-sphere_2 at 0.40 s, sphere_0-sphere_2 at 0.73 s, sphere_0-sphere_2 at 0.80 s, cylinder_1-sphere_2 at 0.63 s, cylinder_1-sphere_2 at 0.77 s, cylinder_1-sphere_2 at 1.03 s, cylinder_1-sphere_2 at 1.27 s, cylinder_1-sphere_2 at 1.47 s, cylinder_1-sphere_2 at 1.60 s, cylinder_1-sphere_2 at 1.73 s, cylinder_1-sphere_2 at 1.80 s, cylinder_1-sphere_2 at 1.90 s, cylinder_1-sphere_2 at 1.97 s, cylinder_1-sphere_3 at 0.47 s.</p>
+      <p class="meta">Attempts: 1 (accepted on the first attempt).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00013">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00013.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00013 <span class="chip">3 objects</span>
+      <span class="chip">1 planned collision</span>
+      <span class="chip">first contact 0.47 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-brown'></span><b>box_0</b> large rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.81 kg · e 0.47 · μ 0.06 · v₀ 0.88 m/s · moved 78 cm</span></li><li><span class='swatch c-yellow'></span><b>sphere_1</b> large rubber · <span class='role r-odd'>odd one out</span> · toss<span class='phys'>m 0.31 kg · e 0.65 · μ 0.83 · v₀ 1.27 m/s · moved 44 cm</span></li><li><span class='swatch c-gray'></span><b>cylinder_2</b> small metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.29 kg · e 0.58 · μ 0.91 · v₀ 0.75 m/s · moved 35 cm</span></li></ul>
+    <ul class="pairs"><li><b>cylinder_2 → box_0</b> · both moving · impact β 0.53 · planned t<sub>c</sub> 0.40 s · v₀ 0.75 / 0.88 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: box_0-cylinder_2 at 0.47 s.</p>
+      <p class="meta">Attempts: 1 (accepted on the first attempt).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00014">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00014.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00014 <span class="chip">3 objects</span>
+      <span class="chip">1 planned collision</span>
+      <span class="chip">first contact 0.03 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-yellow'></span><b>cylinder_0</b> large rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.83 kg · e 0.64 · μ 1.01 · v₀ 1.17 m/s · moved 30 cm</span></li><li><span class='swatch c-yellow'></span><b>cylinder_1</b> large metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.49 kg · e 0.39 · μ 0.30 · v₀ 1.47 m/s · moved 50 cm</span></li><li><span class='swatch c-yellow'></span><b>sphere_2</b> large rubber · <span class='role r-rider'>rider</span><span class='phys'>m 0.28 kg · e 0.68 · μ 0.82 · v₀ 0.00 m/s · moved 36 cm</span></li></ul>
+    <ul class="pairs"><li><b>cylinder_1 → cylinder_0</b> · both moving · impact β 0.04 · planned t<sub>c</sub> 0.36 s · v₀ 1.47 / 1.17 m/s</li></ul>
+    <p class='meta'>Chance pile: sphere_2 on cylinder_1</p>
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: cylinder_0-cylinder_1 at 0.40 s, cylinder_1-sphere_2 at 0.03 s.</p>
+      <p class="meta">Attempts: 2 (plan: target box_0 moved 0.2 cm).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00015">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00015.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00015 <span class="chip">2 objects</span>
+      <span class="chip">1 planned collision</span>
+      <span class="chip">first contact 0.80 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-cyan'></span><b>sphere_0</b> large metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.70 kg · e 0.64 · μ 0.20 · v₀ 0.51 m/s · moved 50 cm</span></li><li><span class='swatch c-blue'></span><b>box_1</b> large metal · <span class='role r-target'>target</span><span class='phys'>m 0.50 kg · e 0.63 · μ 0.62 · v₀ 0.00 m/s · moved 8 cm</span></li></ul>
+    <ul class="pairs"><li><b>sphere_0 → box_1</b> · mover → static target · impact β 0.31 · planned t<sub>c</sub> 0.71 s · v₀ 0.51 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: sphere_0-box_1 at 0.80 s, sphere_0-box_1 at 1.10 s, sphere_0-box_1 at 1.20 s.</p>
+      <p class="meta">Attempts: 2 (plan: planned contact cylinder_0-sphere_1 missing).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00016">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00016.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00016 <span class="chip">2 objects</span>
+      <span class="chip">1 planned collision</span>
+      <span class="chip">first contact 0.43 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-brown'></span><b>sphere_0</b> small rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.29 kg · e 0.49 · μ 0.74 · v₀ 0.64 m/s · moved 78 cm</span></li><li><span class='swatch c-red'></span><b>box_1</b> small rubber · <span class='role r-target'>target</span><span class='phys'>m 0.22 kg · e 0.46 · μ 0.16 · v₀ 0.00 m/s · moved 17 cm</span></li></ul>
+    <ul class="pairs"><li><b>sphere_0 → box_1</b> · mover → static target · impact β 0.42 · planned t<sub>c</sub> 0.33 s · v₀ 0.64 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: sphere_0-box_1 at 0.43 s, sphere_0-box_1 at 0.63 s.</p>
+      <p class="meta">Attempts: 2 (plan: motion in only 35% of frames).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00017">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00017.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00017 <span class="chip">3 objects</span>
+      <span class="chip">1 planned collision</span>
+      <span class="chip">first contact 0.07 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-brown'></span><b>cylinder_0</b> large metal · <span class='role r-target'>target</span><span class='phys'>m 0.33 kg · e 0.38 · μ 0.17 · v₀ 0.00 m/s · moved 45 cm</span></li><li><span class='swatch c-cyan'></span><b>cylinder_1</b> large metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.62 kg · e 0.37 · μ 1.13 · v₀ 1.14 m/s · moved 21 cm</span></li><li><span class='swatch c-yellow'></span><b>cylinder_2</b> small rubber · <span class='role r-rider'>rider</span><span class='phys'>m 0.15 kg · e 0.56 · μ 1.19 · v₀ 0.00 m/s · moved 38 cm</span></li></ul>
+    <ul class="pairs"><li><b>cylinder_1 → cylinder_0</b> · mover → static target · impact β 0.14 · planned t<sub>c</sub> 0.35 s · v₀ 1.14 m/s</li></ul>
+    <p class='meta'>Chance pile: cylinder_2 on cylinder_0</p>
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: cylinder_0-cylinder_2 at 0.07 s, cylinder_1-cylinder_2 at 0.20 s.</p>
+      <p class="meta">Attempts: 2 (plan: planned contact cylinder_0-sphere_1 missing).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00018">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00018.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00018 <span class="chip">1 object</span>
+      <span class="chip">0 planned collisions</span>
+      <span class="chip">first contact none</span></h3>
+    <ul class="objs"><li><span class='swatch c-blue'></span><b>cylinder_0</b> small rubber · <span class='role r-single'>solo</span> · toss<span class='phys'>m 0.26 kg · e 0.55 · μ 0.29 · v₀ 0.68 m/s · moved 74 cm</span></li></ul>
+    <p class="meta">Single-object scene: no collision planned.</p>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: none (resting contacts only).</p>
+      <p class="meta">Attempts: 1 (accepted on the first attempt).</p>
+    </details>
+  </div>
+</article>
+
+<article class="card" id="val_00019">
+  <video controls loop muted playsinline preload="metadata" src="videos/val_00019.mp4" width="480" height="320"></video>
+  <div class="body">
+    <h3>val_00019 <span class="chip">2 objects</span>
+      <span class="chip">1 planned collision</span>
+      <span class="chip">first contact 0.40 s</span></h3>
+    <ul class="objs"><li><span class='swatch c-blue'></span><b>sphere_0</b> small metal · <span class='role r-mover'>mover</span><span class='phys'>m 0.13 kg · e 0.44 · μ 0.80 · v₀ 1.33 m/s · moved 192 cm</span></li><li><span class='swatch c-gray'></span><b>cylinder_1</b> large rubber · <span class='role r-mover'>mover</span><span class='phys'>m 0.61 kg · e 0.71 · μ 0.40 · v₀ 0.67 m/s · moved 74 cm</span></li></ul>
+    <ul class="pairs"><li><b>cylinder_1 → sphere_0</b> · both moving · impact β 0.20 · planned t<sub>c</sub> 0.29 s · v₀ 0.67 / 1.33 m/s</li></ul>
+    
+    <details><summary>Simulated contacts and sampling history</summary>
+      <p class="meta">Contact events: sphere_0-cylinder_1 at 0.40 s.</p>
+      <p class="meta">Attempts: 1 (accepted on the first attempt).</p>
+    </details>
+  </div>
+</article>
+</div>
+<h2 style="font-size:1.1rem;margin:28px 0 8px">Rejections across the 40-scene sample run</h2>
+<p class="meta">Every attempt that failed a gate, over all 40 sampled val scenes (these 20 are the first 20). Composition failures mean the planner could not place a pair; plan failures are simulation gates.</p>
+<table><tbody><tr><td>compose join</td><td>3</td></tr><tr><td>compose pair both</td><td>3</td></tr><tr><td>plan: sphere_2 left the frame before 1.5 s</td><td>2</td></tr><tr><td>compose pair static</td><td>2</td></tr><tr><td>plan: planned contact cylinder_0-sphere_1 missing</td><td>2</td></tr><tr><td>plan: target cylinder_1 moved 1.7 cm</td><td>2</td></tr><tr><td>plan: motion in only 42% of frames</td><td>2</td></tr><tr><td>plan: cylinder_2 bounce apex 0.0 cm</td><td>1</td></tr></tbody></table>
+</main>
+<script>
+(function () {
+  var vids = Array.prototype.slice.call(document.querySelectorAll('video'));
+  document.getElementById('play-all').addEventListener('click', function () { vids.forEach(function (v) { v.play().catch(function () {}); }); });
+  document.getElementById('pause-all').addEventListener('click', function () { vids.forEach(function (v) { v.pause(); }); });
+})();
+</script>
+</body>
+</html>
